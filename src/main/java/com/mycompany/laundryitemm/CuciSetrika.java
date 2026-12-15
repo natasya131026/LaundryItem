@@ -5,6 +5,7 @@ package com.mycompany.laundryitemm;
  * MULTIPLE IMPLEMENTS: DapatDiantar dan DapatDinilai sekaligus.
  */
 public class CuciSetrika extends Pesanan implements DapatDiantar, DapatDinilai {
+    private static final long serialVersionUID = 1L;
     private static final double TAMBAHAN_PER_KG = 4000;
 
     private String jenisPewangi;

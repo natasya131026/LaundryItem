@@ -5,6 +5,7 @@ package com.mycompany.laundryitemm;
  * Implements DapatDiantar.
  */
 public class CuciExpress extends Pesanan implements DapatDiantar {
+    private static final long serialVersionUID = 1L;
     private static final double TAMBAHAN_PER_KG = 6000;
 
     private int targetJam;   // target selesai (jam)

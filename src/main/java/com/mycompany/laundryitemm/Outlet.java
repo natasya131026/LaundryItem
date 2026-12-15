@@ -1,7 +1,15 @@
 package com.mycompany.laundryitemm;
 
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileNotFoundException;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.ObjectInputStream;
+import java.io.ObjectOutputStream;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.Scanner;
 
 /**
  * CLASS INDUK PENGELOLA SISTEM (Modul 10).
@@ -171,5 +179,75 @@ public class Outlet {
 
     private void cetakGarisPelanggan() {
         System.out.println("+--------+----------------+-----------------+");
+    }
+
+    // ================= MODUL 11: FILE I/O & SERIALIZATION =================
+    public static final String FILE_DATA = "data_laundry.dat";
+
+    /** SERIALIZATION: simpan ArrayList order dan HashMap pelanggan ke file biner. */
+    public void simpanDataKeFile() {
+        try {
+            FileOutputStream fileKeluar = new FileOutputStream(FILE_DATA);            // pipa luar (ke file)
+            ObjectOutputStream mesinPembeku = new ObjectOutputStream(fileKeluar);      // pipa dalam (objek -> byte)
+            mesinPembeku.writeObject(daftarPesanan);
+            mesinPembeku.writeObject(dataPelanggan);
+            mesinPembeku.close();
+            System.out.println("[Simpan] Berhasil menyimpan " + daftarPesanan.size() + " order dan "
+                    + dataPelanggan.size() + " pelanggan ke file " + FILE_DATA);
+        } catch (IOException e) {
+            System.out.println("[Error File] Gagal menyimpan data: " + e.getMessage());
+        }
+    }
+
+    /** DESERIALIZATION: muat kembali data dari file biner. Mengembalikan true jika berhasil. */
+    @SuppressWarnings("unchecked")
+    public boolean muatDataDariFile() {
+        File file = new File(FILE_DATA);
+        if (!file.exists()) {
+            System.out.println("[Muat] File " + FILE_DATA + " belum ada (program baru pertama kali dijalankan).");
+            return false;
+        }
+        try {
+            FileInputStream fileMasuk = new FileInputStream(file);                    // pipa luar (dari file)
+            ObjectInputStream mesinPembangkit = new ObjectInputStream(fileMasuk);     // pipa dalam (byte -> objek)
+            ArrayList<Pesanan> pesananDimuat = (ArrayList<Pesanan>) mesinPembangkit.readObject();
+            HashMap<String, Pelanggan> pelangganDimuat = (HashMap<String, Pelanggan>) mesinPembangkit.readObject();
+            mesinPembangkit.close();
+
+            this.daftarPesanan = pesananDimuat;
+            this.dataPelanggan = pelangganDimuat;
+
+            // field static tidak ikut tersimpan: pulihkan counter dari ID order terbesar
+            int idTerbesar = 0;
+            for (Pesanan p : daftarPesanan) {
+                if (p.getIdOrder() > idTerbesar) idTerbesar = p.getIdOrder();
+            }
+            Pesanan.pulihkanCounter(idTerbesar);
+
+            System.out.println("[Muat] Berhasil memuat " + daftarPesanan.size() + " order dan "
+                    + dataPelanggan.size() + " pelanggan dari file " + FILE_DATA);
+            return true;
+        } catch (IOException | ClassNotFoundException e) {
+            System.out.println("[Error File] Gagal memuat data: " + e.getMessage());
+            return false;
+        }
+    }
+
+    /** FILE I/O TEKS (membaca): tampilkan isi log_transaksi.txt memakai File dan Scanner. */
+    public void bacaLogTransaksi() {
+        try {
+            File fileYangDibaca = new File(TransaksiLaundry.FILE_LOG);
+            Scanner mesinBaca = new Scanner(fileYangDibaca);
+            System.out.println("\n--- Isi " + TransaksiLaundry.FILE_LOG + " ---");
+            int nomor = 0;
+            while (mesinBaca.hasNextLine()) {
+                nomor++;
+                System.out.println(nomor + ". " + mesinBaca.nextLine());
+            }
+            mesinBaca.close();
+            if (nomor == 0) System.out.println("(log masih kosong)");
+        } catch (FileNotFoundException e) {
+            System.out.println("[Log] Belum ada file log. Lakukan transaksi atau tambah order dulu.");
+        }
     }
 }

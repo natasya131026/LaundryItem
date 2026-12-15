@@ -5,6 +5,7 @@ package com.mycompany.laundryitemm;
  * Dulu Pesanan sendiri; kini jadi subclass karena superclass abstract.
  */
 public class CuciReguler extends Pesanan {
+    private static final long serialVersionUID = 1L;
 
     public CuciReguler(String namaPelanggan, String jenisPakaian, double beratKg)
             throws DataTidakValidException {

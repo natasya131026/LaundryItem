@@ -20,7 +20,12 @@ public class LaundryItemm {
 
     public static void main(String[] args) {
         outlet.bukaOutlet();   // menampilkan komponen Composition (RuangCuci)
-        isiDataAwal();
+
+        // Modul 11: otomatis muat data dari file saat program dijalankan.
+        // Kalau file belum ada (pertama kali), pakai data awal.
+        if (!outlet.muatDataDariFile()) {
+            isiDataAwal();
+        }
 
         int pilihan = -1;
         try {
@@ -41,7 +46,14 @@ public class LaundryItemm {
                         case 8: menuPelanggan(); break;
                         case 9: outlet.infoOutlet(); break;
                         case 10: menuTransaksi(); break;
-                        case 0: System.out.println("\nTerima kasih telah menggunakan Smart Laundry!"); break;
+                        case 11: outlet.simpanDataKeFile(); break;
+                        case 12: outlet.muatDataDariFile(); break;
+                        case 13: outlet.bacaLogTransaksi(); break;
+                        case 0:
+                            // Modul 11: otomatis simpan sebelum keluar
+                            outlet.simpanDataKeFile();
+                            System.out.println("\nTerima kasih telah menggunakan Smart Laundry!");
+                            break;
                         default: System.out.println("Pilihan tidak valid, coba lagi.");
                     }
                 } catch (InputMismatchException e) {
@@ -93,6 +105,9 @@ public class LaundryItemm {
         System.out.println("8. Kelola Pelanggan");
         System.out.println("9. Info Outlet dan Ruang Cuci (Composition)");
         System.out.println("10. Proses Transaksi (Association)");
+        System.out.println("11. Simpan Data ke File (Serialization)");
+        System.out.println("12. Muat Data dari File (Deserialization)");
+        System.out.println("13. Lihat Log Transaksi (File Teks)");
         System.out.println("0. Keluar");
         System.out.println("-------------------------------------");
     }
@@ -136,6 +151,8 @@ public class LaundryItemm {
 
         outlet.tambahPesanan(baru);   // objek dibuat di sini, lalu dimasukkan ke Outlet
         System.out.println("Order berhasil ditambahkan! ID Order: " + baru.getIdOrder());
+        TransaksiLaundry.catatLog("ORDER BARU | #" + baru.getIdOrder() + " " + baru.getJenisLayanan()
+                + " | " + baru.getNamaPelanggan() + " | " + baru.getBeratKg() + " kg");
     }
 
     // ================= 3. PENCARIAN (overloading + try-catch-finally) =================

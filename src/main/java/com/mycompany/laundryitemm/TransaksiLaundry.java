@@ -1,5 +1,10 @@
 package com.mycompany.laundryitemm;
 
+import java.io.FileWriter;
+import java.io.IOException;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+
 /**
  * CLASS TRANSAKSI untuk relasi ASSOCIATION (Modul 10).
  * Pelanggan dan Pesanan adalah dua objek yang mandiri; keduanya hanya
@@ -7,6 +12,24 @@ package com.mycompany.laundryitemm;
  * TransaksiLaundry tidak menyimpan (memiliki) kedua objek tersebut.
  */
 public class TransaksiLaundry {
+
+    // Modul 11: nama file teks untuk riwayat aktivitas
+    public static final String FILE_LOG = "log_transaksi.txt";
+
+    /**
+     * FILE I/O TEKS (menulis): menambahkan satu baris ke log_transaksi.txt.
+     * FileWriter mode append (true) -> catatan lama tidak terhapus.
+     */
+    public static void catatLog(String aktivitas) {
+        try {
+            FileWriter pipaTulis = new FileWriter(FILE_LOG, true);
+            String waktu = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
+            pipaTulis.write("[" + waktu + "] " + aktivitas + "\n");
+            pipaTulis.close();   // wajib ditutup agar data tersimpan
+        } catch (IOException e) {
+            System.out.println("[Error File] Gagal menulis log: " + e.getMessage());
+        }
+    }
 
     public static void prosesTransaksi(Pelanggan pelanggan, Pesanan pesanan)
             throws DataTidakValidException {
@@ -40,6 +63,9 @@ public class TransaksiLaundry {
         }
 
         System.out.println("Status        : TRANSAKSI BERHASIL");
+        catatLog("TRANSAKSI | Pelanggan " + pelanggan.getNama() + " (" + pelanggan.getIdPelanggan()
+                + ") | Order #" + pesanan.getIdOrder() + " " + pesanan.getJenisLayanan()
+                + " | Rp " + String.format("%,.0f", pesanan.hitungBiaya()));
         System.out.println("=======================================");
     }
 }

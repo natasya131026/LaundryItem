@@ -7,6 +7,7 @@ package com.mycompany.laundryitemm;
  * method yang melemparnya wajib memakai "throws" atau try-catch.
  */
 public class DataTidakValidException extends Exception {
+    private static final long serialVersionUID = 1L;
 
     public DataTidakValidException(String pesan) {
         super(pesan);

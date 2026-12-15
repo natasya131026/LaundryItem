@@ -6,6 +6,7 @@ package com.mycompany.laundryitemm;
  * Turunan class Exception (CHECKED exception).
  */
 public class DataTidakDitemukanException extends Exception {
+    private static final long serialVersionUID = 1L;
 
     public DataTidakDitemukanException(String pesan) {
         super(pesan);

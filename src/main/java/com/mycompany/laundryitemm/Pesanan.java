@@ -1,11 +1,16 @@
 package com.mycompany.laundryitemm;
 
+import java.io.Serializable;
+
 /**
  * SUPERCLASS (ABSTRACT): Pesanan
  * Mewakili satu order laundry. Tidak bisa di-instansiasi langsung (Modul 7),
  * harus lewat salah satu subclass: CuciReguler, CuciKering, CuciSetrika, CuciExpress.
  */
-public abstract class Pesanan {
+public abstract class Pesanan implements Serializable {   // Modul 11: izin untuk disimpan ke file
+
+    // Versi "cetak biru" class; dipakai Java saat deserialization untuk mencocokkan class
+    private static final long serialVersionUID = 1L;
 
     // STATIC: pencatat total objek yang berhasil dibuat (Modul 4)
     private static int totalOrder = 0;
@@ -31,6 +36,16 @@ public abstract class Pesanan {
     public String getJenisPakaian() { return jenisPakaian; }
     public double getBeratKg() { return beratKg; }
     public static int getTotalOrder() { return totalOrder; }
+
+    /**
+     * Modul 11: field static TIDAK ikut diserialisasi. Setelah data dimuat dari file,
+     * counter dipulihkan agar ID order baru tidak bentrok dengan ID yang sudah ada.
+     */
+    public static void pulihkanCounter(int idTerbesar) {
+        if (idTerbesar > totalOrder) {
+            totalOrder = idTerbesar;
+        }
+    }
     protected static double getHargaPerKg() { return HARGA_PER_KG; }
 
     // ===== SETTER dengan VALIDASI =====

@@ -1,10 +1,14 @@
 package com.mycompany.laundryitemm;
 
+import java.io.Serializable;
+
 /**
  * Data pelanggan laundry (Modul 9).
  * Disimpan di HashMap dengan idPelanggan sebagai KEY dan objek Pelanggan sebagai VALUE.
  */
-public class Pelanggan {
+public class Pelanggan implements Serializable {   // Modul 11
+    private static final long serialVersionUID = 1L;
+
     private String idPelanggan;
     private String nama;
     private String noHp;
