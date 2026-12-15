@@ -1,0 +1,14 @@
+package com.mycompany.laundryitemm;
+
+/**
+ * CUSTOM EXCEPTION (Modul 9): dilempar saat data yang dimasukkan tidak valid
+ * (nama kosong, berat di luar batas, suhu tidak sesuai, ID pelanggan ganda, dst).
+ * Turunan class Exception, jadi termasuk CHECKED exception:
+ * method yang melemparnya wajib memakai "throws" atau try-catch.
+ */
+public class DataTidakValidException extends Exception {
+
+    public DataTidakValidException(String pesan) {
+        super(pesan);
+    }
+}
