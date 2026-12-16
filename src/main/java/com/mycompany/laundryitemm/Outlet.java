@@ -250,4 +250,56 @@ public class Outlet {
             System.out.println("[Log] Belum ada file log. Lakukan transaksi atau tambah order dulu.");
         }
     }
+
+    // ================= MODUL 13: HELPER GUI (pengembali String / List) =================
+    public ArrayList<Pesanan> getDaftarPesanan() { return daftarPesanan; }
+
+    /** Filter order berdasarkan nama pelanggan / layanan / jenis pakaian (untuk live search). */
+    public ArrayList<Pesanan> filterPesanan(String kata) {
+        ArrayList<Pesanan> hasil = new ArrayList<>();
+        String kunci = kata == null ? "" : kata.trim().toLowerCase();
+        for (Pesanan p : daftarPesanan) {
+            if (kunci.isEmpty()
+                    || p.getNamaPelanggan().toLowerCase().contains(kunci)
+                    || p.getJenisLayanan().toLowerCase().contains(kunci)
+                    || p.getJenisPakaian().toLowerCase().contains(kunci)) {
+                hasil.add(p);
+            }
+        }
+        return hasil;
+    }
+
+    public String getSemuaPelangganTeks() {
+        if (dataPelanggan.isEmpty()) return "Belum ada data pelanggan.";
+        StringBuilder sb = new StringBuilder("Jumlah pelanggan terdaftar: " + dataPelanggan.size() + "\n\n");
+        for (String kunci : dataPelanggan.keySet()) {
+            sb.append(dataPelanggan.get(kunci).getInfoTeks()).append("\n");
+        }
+        return sb.toString();
+    }
+
+    public String getInfoOutletTeks() {
+        return "Outlet     : " + namaOutlet
+                + "\nRuang Cuci : " + ruangCuci.getNamaRuangan() + " (" + ruangCuci.getJumlahMesin() + " mesin)"
+                + "\nOrder      : " + daftarPesanan.size()
+                + "\nPelanggan  : " + dataPelanggan.size()
+                + String.format("%nPendapatan : Rp %,.0f", hitungTotalPendapatan());
+    }
+
+    /** Versi String dari bacaLogTransaksi() (membaca file teks dengan Scanner). */
+    public String bacaLogTeks() {
+        try {
+            Scanner mesinBaca = new Scanner(new File(TransaksiLaundry.FILE_LOG));
+            StringBuilder sb = new StringBuilder();
+            int nomor = 0;
+            while (mesinBaca.hasNextLine()) {
+                nomor++;
+                sb.append(nomor).append(". ").append(mesinBaca.nextLine()).append("\n");
+            }
+            mesinBaca.close();
+            return nomor == 0 ? "(log masih kosong)" : sb.toString();
+        } catch (FileNotFoundException e) {
+            return "Belum ada file log. Tambah order dulu.";
+        }
+    }
 }

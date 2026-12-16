@@ -98,6 +98,19 @@ public abstract class Pesanan implements Serializable {   // Modul 11: izin untu
         return hitungBiaya() * (1 - diskonPersen / 100);
     }
 
+    // ===== MODUL 13: method pengembali String untuk GUI JavaFX =====
+    /** Info lengkap satu order dalam bentuk teks (dipakai TextArea). Polimorfik: getJenisLayanan() & getDetail() di-override subclass. */
+    public String getInfoTeks() {
+        return String.format("Order #%d - %s%nPelanggan : %s%nPakaian   : %s%nBerat     : %.1f kg%nBiaya     : Rp %,.0f%nDetail    : %s",
+                idOrder, getJenisLayanan(), namaPelanggan, jenisPakaian, beratKg, hitungBiaya(), getDetail());
+    }
+
+    /** Ringkasan satu baris untuk ditampilkan di ListView. */
+    public String getRingkasan() {
+        return String.format("#%d  %s  |  %s  |  %s, %.1f kg  |  Rp %,.0f",
+                idOrder, getJenisLayanan(), namaPelanggan, jenisPakaian, beratKg, hitungBiaya());
+    }
+
     public void tampilkanInfo() {
         System.out.printf("| %-3d | %-12s | %-16s | %-10s | %6.1f | Rp %,9.0f | %-28s |%n",
                 idOrder, namaPelanggan, getJenisLayanan(), jenisPakaian,

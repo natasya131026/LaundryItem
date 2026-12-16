@@ -1,0 +1,3 @@
+[2026-12-16 05:35:21] ORDER BARU | #7 Cuci Express | wati | 2.0 kg
+[2026-12-16 05:35:52] TRANSAKSI | Pelanggan Andi (P003) | Order #3 Cuci Setrika | Rp 22.500
+[2026-12-16 11:06:53] LOGIN | petugas admin

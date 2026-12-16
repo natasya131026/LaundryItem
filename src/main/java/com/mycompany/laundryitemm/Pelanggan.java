@@ -45,6 +45,11 @@ public class Pelanggan implements Serializable {   // Modul 11
         this.noHp = noHp.trim();
     }
 
+    /** Modul 13: info pelanggan sebagai String untuk GUI. */
+    public String getInfoTeks() {
+        return idPelanggan + "  |  " + nama + "  |  " + noHp;
+    }
+
     public void tampilkanInfo() {
         System.out.printf("| %-6s | %-14s | %-15s |%n", idPelanggan, nama, noHp);
     }
