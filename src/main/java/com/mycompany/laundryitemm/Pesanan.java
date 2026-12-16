@@ -1,6 +1,7 @@
 package com.mycompany.laundryitemm;
 
 import java.io.Serializable;
+import java.time.LocalDate;
 
 /**
  * SUPERCLASS (ABSTRACT): Pesanan
@@ -21,6 +22,11 @@ public abstract class Pesanan implements Serializable {   // Modul 11: izin untu
     private String namaPelanggan;
     private String jenisPakaian;
     private double beratKg;
+
+    // Modul 14: metadata tambahan dari form (DatePicker & TextArea).
+    // Bernilai null pada data lama hasil serialization Modul 11, jadi getter harus aman.
+    private LocalDate tanggalMasuk = LocalDate.now();
+    private String catatan = "";
 
     public Pesanan(String namaPelanggan, String jenisPakaian, double beratKg) throws DataTidakValidException {
         setNamaPelanggan(namaPelanggan);
@@ -46,6 +52,11 @@ public abstract class Pesanan implements Serializable {   // Modul 11: izin untu
             totalOrder = idTerbesar;
         }
     }
+    public LocalDate getTanggalMasuk() { return tanggalMasuk; }
+    public String getCatatan() { return catatan == null ? "" : catatan; }
+    public void setTanggalMasuk(LocalDate tanggalMasuk) { this.tanggalMasuk = tanggalMasuk; }
+    public void setCatatan(String catatan) { this.catatan = catatan == null ? "" : catatan.trim(); }
+
     protected static double getHargaPerKg() { return HARGA_PER_KG; }
 
     // ===== SETTER dengan VALIDASI =====
@@ -101,8 +112,10 @@ public abstract class Pesanan implements Serializable {   // Modul 11: izin untu
     // ===== MODUL 13: method pengembali String untuk GUI JavaFX =====
     /** Info lengkap satu order dalam bentuk teks (dipakai TextArea). Polimorfik: getJenisLayanan() & getDetail() di-override subclass. */
     public String getInfoTeks() {
-        return String.format("Order #%d - %s%nPelanggan : %s%nPakaian   : %s%nBerat     : %.1f kg%nBiaya     : Rp %,.0f%nDetail    : %s",
-                idOrder, getJenisLayanan(), namaPelanggan, jenisPakaian, beratKg, hitungBiaya(), getDetail());
+        return String.format("Order #%d - %s%nPelanggan : %s%nPakaian   : %s%nBerat     : %.1f kg%nTanggal   : %s%nBiaya     : Rp %,.0f%nDetail    : %s%nCatatan   : %s",
+                idOrder, getJenisLayanan(), namaPelanggan, jenisPakaian, beratKg,
+                tanggalMasuk == null ? "-" : tanggalMasuk.toString(),
+                hitungBiaya(), getDetail(), getCatatan().isEmpty() ? "-" : getCatatan());
     }
 
     /** Ringkasan satu baris untuk ditampilkan di ListView. */

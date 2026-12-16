@@ -12,12 +12,28 @@ public class Pelanggan implements Serializable {   // Modul 11
     private String idPelanggan;
     private String nama;
     private String noHp;
+    private String email = "";   // Modul 14: divalidasi dengan Regex
 
     // "throws": constructor ini bisa melempar DataTidakValidException
     public Pelanggan(String idPelanggan, String nama, String noHp) throws DataTidakValidException {
         setIdPelanggan(idPelanggan);
         setNama(nama);
         setNoHp(noHp);
+    }
+
+    // Modul 14: constructor tambahan dengan email (constructor lama tetap ada)
+    public Pelanggan(String idPelanggan, String nama, String noHp, String email) throws DataTidakValidException {
+        this(idPelanggan, nama, noHp);
+        setEmail(email);
+    }
+
+    public String getEmail() { return email == null ? "" : email; }
+
+    public void setEmail(String email) throws DataTidakValidException {
+        if (email == null || !email.trim().matches("^[\\w.-]+@[\\w.-]+\\.[a-zA-Z]{2,}$")) {
+            throw new DataTidakValidException("Format email tidak valid!");
+        }
+        this.email = email.trim();
     }
 
     public String getIdPelanggan() { return idPelanggan; }
@@ -47,7 +63,7 @@ public class Pelanggan implements Serializable {   // Modul 11
 
     /** Modul 13: info pelanggan sebagai String untuk GUI. */
     public String getInfoTeks() {
-        return idPelanggan + "  |  " + nama + "  |  " + noHp;
+        return idPelanggan + "  |  " + nama + "  |  " + noHp + (getEmail().isEmpty() ? "" : "  |  " + getEmail());
     }
 
     public void tampilkanInfo() {

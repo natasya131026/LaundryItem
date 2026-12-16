@@ -302,4 +302,21 @@ public class Outlet {
             return "Belum ada file log. Tambah order dulu.";
         }
     }
+
+    // ================= MODUL 14: HELPER FORM, HAPUS, DAFTAR =================
+    public ArrayList<Pelanggan> getDaftarPelanggan() {
+        ArrayList<Pelanggan> hasil = new ArrayList<>(dataPelanggan.values());
+        hasil.sort((a, b) -> a.getIdPelanggan().compareTo(b.getIdPelanggan()));
+        return hasil;
+    }
+
+    /** Validasi aturan bisnis: apakah ID pelanggan sudah terdaftar di HashMap? */
+    public boolean idPelangganSudahAda(String id) {
+        return id != null && dataPelanggan.containsKey(id.trim().toUpperCase());
+    }
+
+    public void hapusPesanan(int id) throws DataTidakDitemukanException {
+        Pesanan item = cariPesananById(id);
+        daftarPesanan.remove(item);
+    }
 }

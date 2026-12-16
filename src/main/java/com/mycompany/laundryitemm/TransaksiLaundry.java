@@ -68,4 +68,26 @@ public class TransaksiLaundry {
                 + " | Rp " + String.format("%,.0f", pesanan.hitungBiaya()));
         System.out.println("=======================================");
     }
+
+    /**
+     * Modul 14: versi String dari prosesTransaksi() agar hasilnya bisa ditampilkan
+     * di Alert GUI. Memakai validasi dan pencatatan log yang sama.
+     */
+    public static String buatTransaksiTeks(Pelanggan pelanggan, Pesanan pesanan)
+            throws DataTidakValidException {
+        if (!pesanan.getNamaPelanggan().equalsIgnoreCase(pelanggan.getNama())) {
+            throw new DataTidakValidException("Order #" + pesanan.getIdOrder() + " atas nama "
+                    + pesanan.getNamaPelanggan() + ", bukan milik " + pelanggan.getNama() + "!");
+        }
+        StringBuilder sb = new StringBuilder();
+        sb.append("Pelanggan : ").append(pelanggan.getNama()).append(" (").append(pelanggan.getIdPelanggan()).append(")\n");
+        sb.append("Order     : #").append(pesanan.getIdOrder()).append(" - ").append(pesanan.getJenisLayanan()).append("\n");
+        sb.append(String.format("Biaya     : Rp %,.0f%n", pesanan.hitungBiaya()));
+        sb.append("Pengantaran: ").append(pesanan instanceof DapatDiantar
+                ? "tersedia antar ke rumah" : "ambil sendiri di outlet");
+        catatLog("TRANSAKSI | Pelanggan " + pelanggan.getNama() + " (" + pelanggan.getIdPelanggan()
+                + ") | Order #" + pesanan.getIdOrder() + " " + pesanan.getJenisLayanan()
+                + " | Rp " + String.format("%,.0f", pesanan.hitungBiaya()));
+        return sb.toString();
+    }
 }
