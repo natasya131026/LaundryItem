@@ -1,0 +1,23 @@
+/* Gaya bersama (View). Hover tombol memakai pseudo-class CSS, bukan kode Java. */
+.tombol-utama {
+    -fx-background-color: #1e88e5;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-background-radius: 6;
+}
+.tombol-utama:hover {
+    -fx-background-color: #0d47a1;
+}
+.tombol-keluar {
+    -fx-background-color: #e53935;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-background-radius: 6;
+}
+.tombol-keluar:hover {
+    -fx-background-color: #b71c1c;
+}
+.label-error {
+    -fx-text-fill: red;
+    -fx-font-size: 11px;
+}

@@ -1,17 +1,23 @@
-package com.mycompany.laundryitemm;
+package com.mycompany.laundryitemm.model;
 
-/**
- * SUBCLASS 2: CuciSetrika (cuci + setrika + pewangi).
- * MULTIPLE IMPLEMENTS: DapatDiantar dan DapatDinilai sekaligus.
- */
+/** SUBCLASS 2: CuciSetrika. MULTIPLE IMPLEMENTS: DapatDiantar dan DapatDinilai. */
 public class CuciSetrika extends Pesanan implements DapatDiantar, DapatDinilai {
     private static final long serialVersionUID = 1L;
     private static final double TAMBAHAN_PER_KG = 4000;
+    private static final int ESTIMASI_JAM = 36;
 
     private String jenisPewangi;
     private boolean lipatRapi;
     private int rating = 0;
 
+    /**
+     * @param namaPelanggan nama pelanggan
+     * @param jenisPakaian  jenis pakaian
+     * @param beratKg       berat dalam kg
+     * @param jenisPewangi  nama pewangi
+     * @param lipatRapi     true jika dilipat rapi, false jika digantung
+     * @throws DataTidakValidException jika isian tidak valid
+     */
     public CuciSetrika(String namaPelanggan, String jenisPakaian, double beratKg,
                        String jenisPewangi, boolean lipatRapi) throws DataTidakValidException {
         super(namaPelanggan, jenisPakaian, beratKg);
@@ -24,16 +30,24 @@ public class CuciSetrika extends Pesanan implements DapatDiantar, DapatDinilai {
     public int getRating() { return rating; }
     public void setLipatRapi(boolean lipatRapi) { this.lipatRapi = lipatRapi; }
 
-    public void setJenisPewangi(String jenisPewangi) throws DataTidakValidException {
-        if (jenisPewangi == null || jenisPewangi.trim().isEmpty()) {
+    /**
+     * @param pewangi nama pewangi yang diperiksa
+     * @throws DataTidakValidException jika kosong
+     */
+    public static void validasiPewangi(String pewangi) throws DataTidakValidException {
+        if (pewangi == null || pewangi.trim().isEmpty()) {
             throw new DataTidakValidException("Jenis pewangi tidak boleh kosong!");
         }
+    }
+
+    public void setJenisPewangi(String jenisPewangi) throws DataTidakValidException {
+        validasiPewangi(jenisPewangi);
         this.jenisPewangi = jenisPewangi.trim();
     }
 
     @Override
-    public String getJenisLayanan() {
-        return "Cuci Setrika";
+    public JenisLayanan getJenisLayanan() {
+        return JenisLayanan.SETRIKA;
     }
 
     @Override
@@ -47,7 +61,6 @@ public class CuciSetrika extends Pesanan implements DapatDiantar, DapatDinilai {
         return super.hitungBiaya() + (getBeratKg() * TAMBAHAN_PER_KG);
     }
 
-    // ----- abstract method dari superclass -----
     @Override
     public void prosesLayanan() {
         System.out.println("[Setrika] Pakaian " + getJenisPakaian() + " milik " + getNamaPelanggan()
@@ -57,25 +70,20 @@ public class CuciSetrika extends Pesanan implements DapatDiantar, DapatDinilai {
 
     @Override
     public int getEstimasiJam() {
-        System.out.println("[Estimasi] Cuci Setrika: pengerjaan sekitar 36 jam.");
-        return 36;
+        return ESTIMASI_JAM;
     }
 
-    // ----- kontrak interface DapatDiantar -----
     @Override
     public void antarKeRumah() {
         System.out.println("[Antar] Kurir mengantar pakaian " + getJenisPakaian()
                 + " (Cuci Setrika) ke rumah " + getNamaPelanggan() + ".");
     }
 
-    // ----- kontrak interface DapatDinilai -----
     @Override
-    public void beriRating(int rating) {
-        if (rating < 1 || rating > 5) {
-            throw new IllegalArgumentException("Rating harus 1 - 5!");
+    public void beriRating(int rating) throws DataTidakValidException {
+        if (rating < RATING_MIN || rating > RATING_MAKS) {
+            throw new DataTidakValidException("Rating harus " + RATING_MIN + " - " + RATING_MAKS + "!");
         }
         this.rating = rating;
-        System.out.println("[Rating] Order #" + getIdOrder() + " (Cuci Setrika) diberi rating "
-                + rating + "/5 oleh " + getNamaPelanggan() + ".");
     }
 }

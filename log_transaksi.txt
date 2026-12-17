@@ -1,15 +1,6 @@
-[2026-12-16 05:35:21] ORDER BARU | #7 Cuci Express | wati | 2.0 kg
-[2026-12-16 05:35:52] TRANSAKSI | Pelanggan Andi (P003) | Order #3 Cuci Setrika | Rp 22.500
-[2026-12-16 11:06:53] LOGIN | petugas admin
-[2026-12-16 11:18:17] LOGIN | petugas admin
-[2026-12-16 11:49:54] LOGIN | petugas admin
-[2026-12-16 15:35:25] LOGIN | petugas admin
-[2026-12-16 15:46:01] LOGIN | petugas admin
-[2026-12-16 15:47:26] LOGIN | petugas admin
-[2026-12-16 15:50:23] LOGOUT
-[2026-12-16 15:54:44] LOGIN | petugas admin
-[2026-12-16 16:02:05] ORDER BARU | #8 Cuci Kering | Budi | 4.0 kg
-[2026-12-16 16:06:09] RATING | Order #2 = 5
-[2026-12-16 16:07:52] ANTAR | Order #3 ke Andi
-[2026-12-16 16:10:20] PELANGGAN BARU | P004 Joko Widodo
-[2026-12-16 16:13:43] TRANSAKSI | Pelanggan Budi (P001) | Order #1 Cuci Reguler | Rp 17.500
+[2026-12-17 09:20:20] LOGIN | petugas admin
+[2026-12-17 09:20:39] LOGOUT
+[2026-12-17 13:00:51] LOGIN | petugas admin
+[2026-12-17 13:02:34] ORDER BARU | #7 Cuci Reguler | Budi | 3.5 kg
+[2026-12-17 13:03:36] TRANSAKSI | Pelanggan Budi (P001) | Order #1 Cuci Reguler | Rp 17.500
+[2026-12-17 13:05:21] PELANGGAN BARU | P004 natasya

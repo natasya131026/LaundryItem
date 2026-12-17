@@ -1,10 +1,13 @@
 package com.mycompany.laundryitemm;
 
 /**
- * File Launcher (langkah 0 modul): class biasa TANPA extends Application,
- * supaya program bisa dijalankan dari JAR/IDE tanpa error "JavaFX runtime components are missing".
+ * Titik masuk pembungkus. Class Application tidak boleh dijadikan main class langsung
+ * bila JavaFX berada di classpath (bukan module path), jadi proyek dijalankan lewat Launcher.
  */
 public class Launcher {
+    /**
+     * @param args argumen baris perintah (tidak dipakai)
+     */
     public static void main(String[] args) {
         SmartLaundry.main(args);
     }

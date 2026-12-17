@@ -1,68 +1,64 @@
 package com.mycompany.laundryitemm;
 
+import com.mycompany.laundryitemm.controller.DashboardController;
+import com.mycompany.laundryitemm.controller.LoginController;
+import com.mycompany.laundryitemm.model.DataTidakValidException;
+import com.mycompany.laundryitemm.model.Outlet;
+import com.mycompany.laundryitemm.view.DialogHelper;
 import java.io.IOException;
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
-import javafx.geometry.Insets;
-import javafx.geometry.Pos;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
-import javafx.scene.control.Button;
-import javafx.scene.control.Label;
-import javafx.scene.control.PasswordField;
-import javafx.scene.control.TextField;
-import javafx.scene.layout.GridPane;
-import javafx.scene.layout.HBox;
-import javafx.scene.layout.VBox;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyCodeCombination;
+import javafx.scene.input.KeyCombination;
 import javafx.stage.Stage;
+import javafx.stage.WindowEvent;
 
 /**
- * SMART LAUNDRY - Modul 14 (kombinasi Java Programmatic + FXML).
+ * BOOTSTRAPPER (titik awal dan penghubung MVC).
  *
- * Java Programmatic (class ini): Stage, WindowEvent penutupan jendela, Scene 1 (Login) beserta
- *                                validasi dan event-nya, serta pemuatan FXML yang dibungkus error handling.
- * FXML Declarative             : DashboardView.fxml + DashboardController (Scene 2).
- * Utilitas bersama             : DialogHelper (Alert & Dialog).
+ * <ol>
+ *   <li>Membuat satu objek Model ({@link Outlet}) dan memuat datanya dari berkas .dat.</li>
+ *   <li>Memuat tiap halaman dengan {@code new FXMLLoader(...)} non-statis.</li>
+ *   <li>Mendaftarkan shortcut: ESC (reset form login) dan Ctrl+S (simpan data di dashboard).</li>
+ *   <li>Mengambil Controller lewat {@code loader.getController()} lalu menyuntikkan Model (Dependency Injection),
+ *       sehingga Login dan Dashboard memakai objek Model yang SAMA.</li>
+ * </ol>
  */
 public class SmartLaundry extends Application {
 
-    private static final String USERNAME = "admin";
-    private static final String PASSWORD = "admin123";
-    private static final String BORDER_ERROR = "-fx-border-color: red;";
+    private static final String NAMA_OUTLET = "Smart Laundry Pusat";
+    private static final String FXML_LOGIN = "/fxml/LoginView.fxml";
+    private static final String FXML_DASHBOARD = "/fxml/DashboardView.fxml";
 
-    private static final String STYLE_TOMBOL = "-fx-background-color: #1e88e5; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 6;";
-    private static final String STYLE_HOVER = "-fx-background-color: #0d47a1; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 6;";
-    private static final String STYLE_KELUAR = "-fx-background-color: #e53935; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 6;";
-    private static final String STYLE_KELUAR_HOVER = "-fx-background-color: #b71c1c; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 6;";
+    private static final String JUDUL_LOGIN = "Smart Laundry - Login Petugas";
+    private static final String JUDUL_DASHBOARD = "Smart Laundry - Dashboard (";
+    private static final String JUDUL_ERROR_TAMPILAN = "Gagal Memuat Tampilan";
+    private static final String JUDUL_ERROR_DATA = "Gagal Memuat Data";
+    private static final String JUDUL_ERROR_SIMPAN = "Gagal Menyimpan Data";
 
-    private final Outlet outlet = new Outlet("Smart Laundry Pusat");
+    private static final double LEBAR_LOGIN = 440;
+    private static final double TINGGI_LOGIN = 380;
+    private static final double LEBAR_DASHBOARD = 1150;
+    private static final double TINGGI_DASHBOARD = 700;
+    private static final double LEBAR_MIN_DASHBOARD = 1000;
+    private static final double TINGGI_MIN_DASHBOARD = 650;
 
+    private final Outlet outlet = new Outlet(NAMA_OUTLET);
     private Stage stage;
-    private Scene sceneLogin;
-
-    private TextField fieldUser;
-    private PasswordField fieldPass;
-    private Label labelErrUser;
-    private Label labelErrPass;
 
     @Override
     public void start(Stage primaryStage) {
         this.stage = primaryStage;
 
-        // Modul 11: muat data dari file; jika belum ada pakai data awal
-        if (!outlet.muatDataDariFile()) {
-            isiDataAwal();
-        }
-
-        sceneLogin = buatSceneLogin();
+        // TAHAP 1: muat data persisten (.dat); bila belum ada, pakai data awal
+        muatDataOutlet();
 
         // WindowEvent: konfirmasi sebelum jendela ditutup. event.consume() membatalkan penutupan.
         stage.setOnCloseRequest(event -> {
-            boolean keluar = DialogHelper.konfirmasi("Konfirmasi Keluar", "Tutup aplikasi?",
-                    "Data akan disimpan otomatis sebelum aplikasi ditutup.");
-            if (keluar) {
-                outlet.simpanDataKeFile();
-            } else {
+            if (!konfirmasiKeluarDanSimpan()) {
                 event.consume();
             }
         });
@@ -72,165 +68,118 @@ public class SmartLaundry extends Application {
     }
 
     // =====================================================================
-    //  PERPINDAHAN SCENE
+    //  PEMUATAN DATA
     // =====================================================================
-    private void tampilkanLogin() {
-        fieldPass.clear();
-        bersihkanErrorLogin();
-        stage.setTitle("Smart Laundry - Login Petugas");
-        stage.setScene(sceneLogin);
-        stage.setResizable(false);
-        stage.setMinWidth(0);
-        stage.setMinHeight(0);
-        stage.sizeToScene();
-        stage.centerOnScreen();
+    private void muatDataOutlet() {
+        try {
+            if (!outlet.muatDataDariFile()) {
+                outlet.isiDataAwal();
+            }
+        } catch (IOException | ClassNotFoundException e) {
+            // Berkas ada tetapi tidak terbaca: jangan dianggap "belum ada data" lalu ditimpa saat keluar
+            DialogHelper.error(JUDUL_ERROR_DATA, "Data lama tidak dapat dimuat:\n" + e.getMessage()
+                    + "\n\n" + amankanBerkasLama() + "\nData awal dipakai sebagai gantinya.");
+            isiDataAwalAman();
+        } catch (DataTidakValidException e) {
+            DialogHelper.error(JUDUL_ERROR_DATA, e.getMessage());
+        }
     }
 
-    /** Memuat Scene 2 dari FXML. Seluruh proses dibungkus try-catch agar tidak crash atau silent failure. */
-    private void tampilkanDashboard() {
+    /** @return kalimat yang menjelaskan nasib berkas lama (dicadangkan atau gagal dicadangkan) */
+    private String amankanBerkasLama() {
         try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("DashboardView.fxml"));
+            String cadangan = outlet.cadangkanBerkasData();
+            return "Berkas lama dicadangkan ke " + cadangan + ".";
+        } catch (IOException e) {
+            return "Berkas lama gagal dicadangkan (" + e.getMessage() + ") dan dapat tertimpa.";
+        }
+    }
+
+    private void isiDataAwalAman() {
+        try {
+            outlet.isiDataAwal();
+        } catch (DataTidakValidException e) {
+            DialogHelper.error(JUDUL_ERROR_DATA, e.getMessage());
+        }
+    }
+
+    private boolean konfirmasiKeluarDanSimpan() {
+        if (!DialogHelper.konfirmasi("Konfirmasi Keluar", "Tutup aplikasi?",
+                "Data akan disimpan otomatis sebelum aplikasi ditutup.")) {
+            return false;
+        }
+        try {
+            outlet.simpanDataKeFile();
+            return true;
+        } catch (IOException e) {
+            DialogHelper.error(JUDUL_ERROR_SIMPAN, "Aplikasi tidak ditutup karena data gagal disimpan:\n" + e.getMessage());
+            return false;
+        }
+    }
+
+    // =====================================================================
+    //  PERPINDAHAN HALAMAN (WIRING FXMLLoader + DEPENDENCY INJECTION)
+    // =====================================================================
+    private void tampilkanLogin() {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource(FXML_LOGIN));
+            Parent root = loader.load();
+
+            LoginController controller = loader.getController();
+            controller.setModel(outlet);                                  // Dependency Injection
+            controller.setAksiLoginBerhasil(this::tampilkanDashboard);
+            controller.setAksiKeluar(() -> stage.fireEvent(
+                    new WindowEvent(stage, WindowEvent.WINDOW_CLOSE_REQUEST)));
+
+            stage.setTitle(JUDUL_LOGIN);
+            Scene sceneLogin = new Scene(root, LEBAR_LOGIN, TINGGI_LOGIN);
+            // Shortcut ESC: mengosongkan form login
+            sceneLogin.setOnKeyPressed(event -> {
+                if (event.getCode() == KeyCode.ESCAPE) {
+                    controller.handleShortcutReset();
+                }
+            });
+            stage.setScene(sceneLogin);
+            stage.setResizable(false);
+            stage.setMinWidth(0);
+            stage.setMinHeight(0);
+            stage.sizeToScene();
+            stage.centerOnScreen();
+        } catch (IOException e) {
+            DialogHelper.error(JUDUL_ERROR_TAMPILAN, "File LoginView.fxml tidak dapat dimuat:\n" + e.getMessage());
+        }
+    }
+
+    private void tampilkanDashboard(String namaPetugas) {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource(FXML_DASHBOARD));
             Parent root = loader.load();
 
             DashboardController controller = loader.getController();
-            controller.init(outlet, USERNAME, this::tampilkanLogin);
+            controller.setModel(outlet);                                  // Dependency Injection (Model yang sama)
+            controller.setPetugas(namaPetugas);
+            controller.setAksiLogout(this::tampilkanLogin);
 
-            stage.setTitle("Smart Laundry - Dashboard (" + outlet.getNamaOutlet() + ")");
-            stage.setScene(new Scene(root, 1150, 700));
+            stage.setTitle(JUDUL_DASHBOARD + outlet.getNamaOutlet() + ")");
+            Scene sceneDashboard = new Scene(root, LEBAR_DASHBOARD, TINGGI_DASHBOARD);
+            // Shortcut Ctrl+S: simpan data (memakai handler yang sama dengan tombol Simpan Data)
+            sceneDashboard.getAccelerators().put(
+                    new KeyCodeCombination(KeyCode.S, KeyCombination.CONTROL_DOWN),
+                    controller::handleSimpanData);
+            stage.setScene(sceneDashboard);
             stage.setResizable(true);
-            stage.setMinWidth(1000);
-            stage.setMinHeight(650);
+            stage.setMinWidth(LEBAR_MIN_DASHBOARD);
+            stage.setMinHeight(TINGGI_MIN_DASHBOARD);
             stage.centerOnScreen();
         } catch (IOException e) {
             // FXML tidak ditemukan / sintaks XML salah / nama controller salah
-            DialogHelper.error("Gagal Memuat Tampilan", "File DashboardView.fxml tidak dapat dimuat:\n" + e.getMessage());
-            e.printStackTrace();
-        } catch (RuntimeException e) {
-            // Mis. getResource() bernilai null atau fx:id tidak cocok dengan variabel @FXML
-            DialogHelper.error("Kesalahan Tampilan", "Terjadi kesalahan saat menyiapkan dashboard:\n" + e.getMessage());
-            e.printStackTrace();
+            DialogHelper.error(JUDUL_ERROR_TAMPILAN, "File DashboardView.fxml tidak dapat dimuat:\n" + e.getMessage());
         }
     }
 
-    // =====================================================================
-    //  SCENE 1: LOGIN (Java programmatic)
-    // =====================================================================
-    private Scene buatSceneLogin() {
-        Label judul = new Label("SMART LAUNDRY");
-        judul.setStyle("-fx-font-size: 26px; -fx-font-weight: bold; -fx-text-fill: #0d47a1;");
-        Label subjudul = new Label("Silakan login sebagai petugas");
-        subjudul.setStyle("-fx-text-fill: #616161;");
-
-        fieldUser = new TextField();
-        fieldUser.setPromptText("Username");
-        fieldPass = new PasswordField();
-        fieldPass.setPromptText("Password (min. 8 karakter)");
-        labelErrUser = new Label();
-        labelErrPass = new Label();
-        labelErrUser.setStyle("-fx-text-fill: red; -fx-font-size: 11px;");
-        labelErrPass.setStyle("-fx-text-fill: red; -fx-font-size: 11px;");
-
-        GridPane form = new GridPane();
-        form.setHgap(10);
-        form.setVgap(4);
-        form.setAlignment(Pos.CENTER);
-        form.add(new Label("Username:"), 0, 0);
-        form.add(fieldUser, 1, 0);
-        form.add(labelErrUser, 1, 1);
-        form.add(new Label("Password:"), 0, 2);
-        form.add(fieldPass, 1, 2);
-        form.add(labelErrPass, 1, 3);
-
-        Button tombolMasuk = new Button("Masuk");
-        Button tombolKeluar = new Button("Keluar");
-        aturTombol(tombolMasuk, STYLE_TOMBOL, STYLE_HOVER);
-        aturTombol(tombolKeluar, STYLE_KELUAR, STYLE_KELUAR_HOVER);
-
-        // ActionEvent: tombol Masuk dan Enter pada PasswordField memakai satu handler
-        tombolMasuk.setOnAction(e -> prosesLogin());
-        fieldPass.setOnAction(e -> prosesLogin());
-        // Tombol Keluar memakai WindowEvent: menutup stage akan memicu setOnCloseRequest
-        tombolKeluar.setOnAction(e -> stage.fireEvent(
-                new javafx.stage.WindowEvent(stage, javafx.stage.WindowEvent.WINDOW_CLOSE_REQUEST)));
-
-        HBox barisTombol = new HBox(10, tombolMasuk, tombolKeluar);
-        barisTombol.setAlignment(Pos.CENTER);
-
-        VBox root = new VBox(12, judul, subjudul, form, barisTombol);
-        root.setAlignment(Pos.CENTER);
-        root.setPadding(new Insets(30));
-        root.setStyle("-fx-background-color: #e3f2fd;");
-        return new Scene(root, 440, 380);
-    }
-
-    /** Validasi login berlapis: keberadaan, panjang karakter, lalu kecocokan akun. */
-    private void prosesLogin() {
-        bersihkanErrorLogin();
-        boolean valid = true;
-        String user = fieldUser.getText().trim();
-        String pass = fieldPass.getText();
-
-        if (user.isEmpty()) {                       // presence check
-            labelErrUser.setText("Username wajib diisi.");
-            fieldUser.setStyle(BORDER_ERROR);
-            valid = false;
-        }
-        if (pass.isEmpty()) {                       // presence check
-            labelErrPass.setText("Password wajib diisi.");
-            fieldPass.setStyle(BORDER_ERROR);
-            valid = false;
-        } else if (pass.length() < 8) {             // length check
-            labelErrPass.setText("Password minimal 8 karakter.");
-            fieldPass.setStyle(BORDER_ERROR);
-            valid = false;
-        }
-        if (!valid) {
-            DialogHelper.warning("Login Belum Lengkap", "Periksa kembali isian yang bertanda merah.");
-            return;
-        }
-
-        if (USERNAME.equals(user) && PASSWORD.equals(pass)) {
-            TransaksiLaundry.catatLog("LOGIN | petugas " + USERNAME);
-            tampilkanDashboard();
-        } else {
-            fieldPass.clear();
-            fieldPass.setStyle(BORDER_ERROR);
-            DialogHelper.error("Login Gagal", "Username atau password salah.");
-        }
-    }
-
-    private void bersihkanErrorLogin() {
-        labelErrUser.setText("");
-        labelErrPass.setText("");
-        fieldUser.setStyle("");
-        fieldPass.setStyle("");
-    }
-
-    /** MouseEvent: efek hover pada tombol. */
-    private void aturTombol(Button b, String normal, String hover) {
-        b.setStyle(normal);
-        b.setOnMouseEntered(e -> b.setStyle(hover));
-        b.setOnMouseExited(e -> b.setStyle(normal));
-    }
-
-    // ================= DATA AWAL (dipakai saat file data belum ada) =================
-    private void isiDataAwal() {
-        try {
-            outlet.tambahPelanggan(new Pelanggan("P001", "Budi", "081234567890", "budi@mail.com"));
-            outlet.tambahPelanggan(new Pelanggan("P002", "Siti", "082345678901", "siti@mail.com"));
-            outlet.tambahPelanggan(new Pelanggan("P003", "Andi", "083456789012", "andi@mail.com"));
-
-            outlet.tambahPesanan(new CuciReguler("Budi", "Kaos", 3.5));
-            outlet.tambahPesanan(new CuciKering("Siti", "Jeans", 4.0, 60, 45));
-            outlet.tambahPesanan(new CuciSetrika("Andi", "Kemeja", 2.5, "Lavender", true));
-            outlet.tambahPesanan(new CuciSetrika("Dewi", "Seragam", 5.0, "Mawar", false));
-            outlet.tambahPesanan(new CuciKering("Rina", "Handuk", 3.0, 70, 60));
-            outlet.tambahPesanan(new CuciExpress("Tono", "Jas", 2.0, 6));
-        } catch (DataTidakValidException e) {
-            DialogHelper.error("Data Awal Gagal", e.getMessage());
-        }
-    }
-
+    /**
+     * @param args argumen baris perintah (tidak dipakai)
+     */
     public static void main(String[] args) {
         launch(args);
     }
